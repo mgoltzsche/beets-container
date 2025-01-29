@@ -28,8 +28,8 @@ RUN set -eux; \
 		beets-describe==0.0.4 \
 		beets-ytimport==1.9.0 \
 		beets-autogenre==0.5.1 \
-		ytmusicapi==1.7.5 \
-		yt-dlp==2024.08.06; \
+		ytmusicapi==1.9.1 \
+		yt-dlp==2025.01.26; \
 	apk del --purge $BUILD_DEPS
 
 ENV BEETSDIR=/data/beets \
