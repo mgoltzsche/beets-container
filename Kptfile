@@ -17,10 +17,319 @@ upstreamLock:
     repo: https://github.com/mgoltzsche/kubemate-app-blueprints
     directory: /packages/webapp
     ref: main
-    commit: 2d992a20ef68e0d38bed325e3649ad23a52d65f1
+    commit: 984f17fd52f10c35604ffc43eec5039bbc6e2fba
 info:
   description: web application
 pipeline:
   mutators:
-    - image: gcr.io/kpt-fn/apply-setters:v0.2.0
+    - image: ghcr.io/kptdev/krm-functions-catalog/apply-setters:v0.3.0
       configPath: ./setters.yaml
+status:
+  conditions:
+    - type: Rendered
+      status: "True"
+      reason: RenderSuccess
+  renderStatus:
+    mutationSteps:
+      - image: ghcr.io/kptdev/krm-functions-catalog/apply-setters:v0.3.0
+        exitCode: 0
+        results:
+          - message: set field value to "beets"
+            severity: info
+            resourceRef:
+              apiVersion: apps/v1
+              kind: Deployment
+              name: beets
+            field:
+              path: metadata.name
+              currentValue: beets
+              proposedValue: beets
+            file:
+              path: deploy/app/deployment-patch.yaml
+          - message: set field value to "beets"
+            severity: info
+            resourceRef:
+              apiVersion: apps/v1
+              kind: Deployment
+              name: beets
+            field:
+              path: metadata.name
+              currentValue: beets
+              proposedValue: beets
+            file:
+              path: deploy/base/deployment.yaml
+          - message: set field value to "beets"
+            severity: info
+            resourceRef:
+              apiVersion: apps/v1
+              kind: Deployment
+              name: beets
+            field:
+              path: spec.template.spec.serviceAccountName
+              currentValue: beets
+              proposedValue: beets
+            file:
+              path: deploy/base/deployment.yaml
+          - message: set field value to "ghcr.io/mgoltzsche/beets:0.2"
+            severity: info
+            resourceRef:
+              apiVersion: apps/v1
+              kind: Deployment
+              name: beets
+            field:
+              path: spec.template.spec.containers[0].image
+              currentValue: ghcr.io/mgoltzsche/beets:0.2
+              proposedValue: ghcr.io/mgoltzsche/beets:0.2
+            file:
+              path: deploy/base/deployment.yaml
+          - message: set field value to "8337"
+            severity: info
+            resourceRef:
+              apiVersion: apps/v1
+              kind: Deployment
+              name: beets
+            field:
+              path: spec.template.spec.containers[0].ports[0].containerPort
+              currentValue: "8337"
+              proposedValue: "8337"
+            file:
+              path: deploy/base/deployment.yaml
+          - message: set field value to "/"
+            severity: info
+            resourceRef:
+              apiVersion: apps/v1
+              kind: Deployment
+              name: beets
+            field:
+              path: spec.template.spec.containers[0].livenessProbe.httpGet.path
+              currentValue: /
+              proposedValue: /
+            file:
+              path: deploy/base/deployment.yaml
+          - message: set field value to "8337"
+            severity: info
+            resourceRef:
+              apiVersion: apps/v1
+              kind: Deployment
+              name: beets
+            field:
+              path: spec.template.spec.containers[0].livenessProbe.httpGet.port
+              currentValue: "8337"
+              proposedValue: "8337"
+            file:
+              path: deploy/base/deployment.yaml
+          - message: set field value to "/"
+            severity: info
+            resourceRef:
+              apiVersion: apps/v1
+              kind: Deployment
+              name: beets
+            field:
+              path: spec.template.spec.containers[0].startupProbe.httpGet.path
+              currentValue: /
+              proposedValue: /
+            file:
+              path: deploy/base/deployment.yaml
+          - message: set field value to "8337"
+            severity: info
+            resourceRef:
+              apiVersion: apps/v1
+              kind: Deployment
+              name: beets
+            field:
+              path: spec.template.spec.containers[0].startupProbe.httpGet.port
+              currentValue: "8337"
+              proposedValue: "8337"
+            file:
+              path: deploy/base/deployment.yaml
+          - message: set field value to "beets"
+            severity: info
+            resourceRef:
+              apiVersion: networking.k8s.io/v1
+              kind: Ingress
+              name: beets-playlists
+            field:
+              path: spec.rules[0].http.paths[0].backend.service.name
+              currentValue: beets
+              proposedValue: beets
+            file:
+              path: deploy/base/ingress-playlists.yaml
+          - message: set field value to "8337"
+            severity: info
+            resourceRef:
+              apiVersion: networking.k8s.io/v1
+              kind: Ingress
+              name: beets-playlists
+            field:
+              path: spec.rules[0].http.paths[0].backend.service.port.number
+              currentValue: "8337"
+              proposedValue: "8337"
+            file:
+              path: deploy/base/ingress-playlists.yaml
+          - message: set field value to "beets"
+            severity: info
+            resourceRef:
+              apiVersion: networking.k8s.io/v1
+              kind: Ingress
+              name: beets-playlists
+            field:
+              path: spec.rules[0].http.paths[1].backend.service.name
+              currentValue: beets
+              proposedValue: beets
+            file:
+              path: deploy/base/ingress-playlists.yaml
+          - message: set field value to "8337"
+            severity: info
+            resourceRef:
+              apiVersion: networking.k8s.io/v1
+              kind: Ingress
+              name: beets-playlists
+            field:
+              path: spec.rules[0].http.paths[1].backend.service.port.number
+              currentValue: "8337"
+              proposedValue: "8337"
+            file:
+              path: deploy/base/ingress-playlists.yaml
+          - message: set field value to "beets"
+            severity: info
+            resourceRef:
+              apiVersion: networking.k8s.io/v1
+              kind: Ingress
+              name: beets
+            field:
+              path: metadata.name
+              currentValue: beets
+              proposedValue: beets
+            file:
+              path: deploy/base/ingress.yaml
+          - message: set field value to "/beets/"
+            severity: info
+            resourceRef:
+              apiVersion: networking.k8s.io/v1
+              kind: Ingress
+              name: beets
+            field:
+              path: spec.rules[0].http.paths[0].path
+              currentValue: /beets/
+              proposedValue: /beets/
+            file:
+              path: deploy/base/ingress.yaml
+          - message: set field value to "beets"
+            severity: info
+            resourceRef:
+              apiVersion: networking.k8s.io/v1
+              kind: Ingress
+              name: beets
+            field:
+              path: spec.rules[0].http.paths[0].backend.service.name
+              currentValue: beets
+              proposedValue: beets
+            file:
+              path: deploy/base/ingress.yaml
+          - message: set field value to "8337"
+            severity: info
+            resourceRef:
+              apiVersion: networking.k8s.io/v1
+              kind: Ingress
+              name: beets
+            field:
+              path: spec.rules[0].http.paths[0].backend.service.port.number
+              currentValue: "8337"
+              proposedValue: "8337"
+            file:
+              path: deploy/base/ingress.yaml
+          - message: set field value to "beets"
+            severity: info
+            resourceRef:
+              apiVersion: kustomize.config.k8s.io/v1beta1
+              kind: Kustomization
+            field:
+              path: commonLabels.app.kubernetes.io/name
+              currentValue: beets
+              proposedValue: beets
+            file:
+              path: deploy/base/kustomization.yaml
+          - message: set field value to "beets"
+            severity: info
+            resourceRef:
+              apiVersion: v1
+              kind: Service
+              name: beets
+            field:
+              path: metadata.name
+              currentValue: beets
+              proposedValue: beets
+            file:
+              path: deploy/base/service.yaml
+          - message: set field value to "8337"
+            severity: info
+            resourceRef:
+              apiVersion: v1
+              kind: Service
+              name: beets
+            field:
+              path: spec.ports[0].port
+              currentValue: "8337"
+              proposedValue: "8337"
+            file:
+              path: deploy/base/service.yaml
+          - message: set field value to "8337"
+            severity: info
+            resourceRef:
+              apiVersion: v1
+              kind: Service
+              name: beets
+            field:
+              path: spec.ports[0].targetPort
+              currentValue: "8337"
+              proposedValue: "8337"
+            file:
+              path: deploy/base/service.yaml
+          - message: set field value to "beets"
+            severity: info
+            resourceRef:
+              apiVersion: v1
+              kind: ServiceAccount
+              name: beets
+            field:
+              path: metadata.name
+              currentValue: beets
+              proposedValue: beets
+            file:
+              path: deploy/base/serviceaccount.yaml
+          - message: set field value to "ghcr.io/mgoltzsche/beets"
+            severity: info
+            resourceRef:
+              apiVersion: skaffold/v4beta14
+              kind: Config
+              name: data
+            field:
+              path: build.artifacts[0].image
+              currentValue: ghcr.io/mgoltzsche/beets
+              proposedValue: ghcr.io/mgoltzsche/beets
+            file:
+              path: skaffold.yaml
+          - message: set field value to "ghcr.io/mgoltzsche/beets-plugins"
+            severity: info
+            resourceRef:
+              apiVersion: skaffold/v4beta14
+              kind: Config
+              name: data
+            field:
+              path: build.artifacts[1].image
+              currentValue: ghcr.io/mgoltzsche/beets-plugins
+              proposedValue: ghcr.io/mgoltzsche/beets-plugins
+            file:
+              path: skaffold.yaml
+          - message: set field value to "ghcr.io/mgoltzsche/beets"
+            severity: info
+            resourceRef:
+              apiVersion: skaffold/v4beta14
+              kind: Config
+              name: data
+            field:
+              path: build.artifacts[1].requires[0].image
+              currentValue: ghcr.io/mgoltzsche/beets
+              proposedValue: ghcr.io/mgoltzsche/beets
+            file:
+              path: skaffold.yaml

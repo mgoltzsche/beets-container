@@ -1,10 +1,11 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
-metadata:
+metadata: # kpt-merge: /beets-playlists
   name: beets-playlists
   annotations:
     kubemate.mgoltzsche.github.com/nav-title: "Beets Playlists"
     kubemate.mgoltzsche.github.com/nav-icon: ../beets/favicon.ico
+    internal.kpt.dev/upstream-identifier: 'networking.k8s.io|Ingress|default|beets-playlists'
 spec:
   ingressClassName: kubemate
   rules:

@@ -30,7 +30,6 @@ spec:
           value: "true"
         resources:
           limits:
-            cpu: 300m
             memory: 256Mi
           requests:
             cpu: 100m
@@ -55,6 +54,8 @@ spec:
         volumeMounts:
         - name: data
           mountPath: /data
+        readinessProbe:
+          httpGet: {}
       volumes:
       - name: data
         persistentVolumeClaim:

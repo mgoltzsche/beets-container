@@ -2,13 +2,15 @@
 # This file is maintained within the upstream kpt package (see Kptfile).
 # Committing manual changes to this file, disables blueprint updates.
 
-KPT_IMAGE ?= mgoltzsche/kpt-docker:1.0.0-beta.32
+KPT_IMAGE ?= ghcr.io/kptdev/kpt:v1.0.1
 KPT_PKG_UPDATE_STRATEGY ?= resource-merge
-SKAFFOLD_IMAGE ?= gcr.io/k8s-skaffold/skaffold:v2.9.0
+YQ_IMAGE ?= mikefarah/yq:4.55.1
+SKAFFOLD_IMAGE ?= gcr.io/k8s-skaffold/skaffold:v2.26.0
 SKAFFOLD_OPTS ?=
 KUBECONFIG ?= $$HOME/.kube/config
 
 DOCKER ?= docker
+DOCKER_GID = $(shell grep docker:x: /etc/group | sed -E 's/docker:x:([0-9]+):.+/\1/')
 
 # Include a custom Makefile if exists.
 sinclude Makefile-ext.mk
@@ -39,9 +41,9 @@ debug: skaffold-debug ## Deploy the application in debug mode.
 .PHONY: render
 render: kpt-fn-render ## Run kpt render pipeline, applying setters.yaml.
 kpt-fn-render: kpt-fn-%:
-	$(DOCKER) run -i --rm -u "`id -u`:`id -g`" --group-add 998 \
-		-v "/var/run/docker.sock:/var/run/docker.sock" \
+	$(DOCKER) run -i --rm -u "`id -u`:`id -g`" --group-add=$(DOCKER_GID) \
 		-v "`pwd`:/workspace" \
+		--mount "type=bind,src=/var/run/docker.sock,dst=/var/run/docker.sock" \
 		$(KPT_IMAGE) fn $* /workspace --truncate-output=false
 
 .PHONY: blueprint-update
@@ -57,12 +59,12 @@ skaffold-debug skaffold-dev: DOCKER_RUN_OPTS += -ti
 skaffold-debug skaffold-dev skaffold-run skaffold-stop skaffold-delete: DOCKER_RUN_OPTS += --mount "type=bind,src=$(KUBECONFIG),dst=/tmp/.kube/config,ro"
 skaffold-run skaffold-stop skaffold-build skaffold-dev skaffold-delete skaffold-debug skaffold-survey skaffold-help: skaffold-%:
 	mkdir -p $$HOME/.docker
-	$(DOCKER) run $(DOCKER_RUN_OPTS) --rm -u "`id -u`:`id -g`" --group-add=998 \
+	$(DOCKER) run $(DOCKER_RUN_OPTS) --rm -u "`id -u`:`id -g`" --group-add=$(DOCKER_GID) \
 		-v "`pwd`:/workspace" -w /workspace --network=host \
-		-v "/var/run/docker.sock:/var/run/docker.sock" \
+		--mount "type=bind,src=/var/run/docker.sock,dst=/var/run/docker.sock" \
 		--mount "type=bind,src=$$HOME/.docker,dst=/tmp/.docker" \
 		-e HOME=/tmp \
-		$(SKAFFOLD_IMAGE) skaffold $* $(SKAFFOLD_OPTS)
+		$(SKAFFOLD_IMAGE) skaffold --interactive=false --update-check=false $* $(SKAFFOLD_OPTS)
 
 .PHONY: help
 help: ## Display this help.
@@ -71,25 +73,24 @@ help: ## Display this help.
 ##@ Release
 
 .PHONY: push-image
-push-image: REGISTRY ?= ghcr.io
-push-image: SKAFFOLD_OPTS += --profile=release --default-repo=$(REGISTRY)
-push-image: skaffold-build ## Build and push the multi-arch image(s).
+push-image: SKAFFOLD_OPTS += --profile=release -t '$(VERSION)'
+push-image: require-version skaffold-build ## Build and push the multi-arch image(s) tagged with the specified VERSION.
 
 .PHONY: binfmt-config
 binfmt-config: ## Enable multi-arch support on the host.
 	$(DOCKER) run --rm --privileged multiarch/qemu-user-static:7.2.0-1 --reset -p yes
 
-.PHONY: release ## Build and push multi-arch image
-release: SKAFFOLD_OPTS += -t '$(VERSION)'
-release: require-version require-clean-worktree manifest-image binfmt-config push-image
-	make push-image VERSION=latest REGISTRY=$(REGISTRY)
+.PHONY: release
+release: require-version require-clean-worktree manifest-image binfmt-config ## Build and push multi-arch image tagged with VERSION and "latest".
+	$(MAKE) push-image VERSION=$(VERSION)
+	$(MAKE) push-image VERSION=latest
 
 .PHONY: manifest-image
 manifest-image: set-version render
 
 .PHONY: set-version
 set-version: require-version
-	$(DOCKER) run --rm -v "$$PWD":/workdir -u "`id -u`:`id -g`" -e VERSION mikefarah/yq:4.29.2 -i '.data.version = env(VERSION)' setters.yaml
+	$(DOCKER) run --rm -v "$$PWD":/workdir -u "`id -u`:`id -g`" -e VERSION $(YQ_IMAGE) -i '.data.version = env(VERSION)' setters.yaml
 
 .PHONY: require-version
 require-version:
@@ -102,3 +103,4 @@ require-clean-worktree:
 		git status --untracked-files=no --porcelain | sed -E 's/^/  /'; \
 		echo 'Please run `make render` and commit the resulting changes!'; \
 		false) >&2
+
